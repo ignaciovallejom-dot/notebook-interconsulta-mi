@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="slides-format" content="viewport">
+    <title>Notebook Docente – Interconsulta y Asistencia Compartida · Medicina Interna</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style type="text/tailwindcss">
+        @theme {
+            --color-bg: #f8fafc;
+            --color-bg-deep: #eff6ff;
+            --color-surface: #ffffff;
+            --color-text: #0f172a;
+            --color-text-secondary: #334155;
+            --color-text-muted: #64748b;
+            --color-accent-1: #0891b2;
+            --color-accent-2: #0369a1;
+            --color-accent-3: #34d399;
+            --color-glass-bg: rgba(255,255,255,0.92);
+            --color-glass-border: rgba(0,0,0,0.07);
+            --color-vignette: rgba(0,0,0,0.04);
+            --font-display: 'DM Serif Display', Georgia, serif;
+            --font-body: 'Manrope', system-ui, sans-serif;
+        }
+    </style>
+
+    <style>
+        :root {
+            --color-bg: #f8fafc;
+            --color-text: #0f172a;
+            --color-accent-1: #0891b2;
+            --color-accent-2: #0369a1;
+            --color-accent-3: #34d399;
+            --glow-color-rgb: 8,145,178;
+            --sidebar-width: 260px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Manrope', system-ui, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: var(--sidebar-width);
+            min-height: 100vh;
+            background: #0f172a;
+            color: #e2e8f0;
+            position: fixed;
+            top: 0; left: 0;
+            overflow-y: auto;
+            z-index: 50;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 1.5rem 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem;
+            color: #7dd3fc;
+            line-height: 1.3;
+        }
+        .sidebar-subtitle {
+            font-size: 0.65rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 0.3rem;
+        }
+        .sidebar-section {
+            padding: 0.75rem 1.25rem 0.25rem;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #475569;
+            font-weight: 700;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 1.25rem;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            text-decoration: none;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: #e2e8f0; }
+        .nav-item.active { color: #7dd3fc; border-left-color: #0891b2; background: rgba(8,145,178,0.1); }
+        .nav-item .nav-icon { width: 18px; text-align: center; font-size: 0.85rem; flex-shrink: 0; }
+        .nav-item .nav-num {
+            font-size: 0.6rem;
+            color: #334155;
+            font-weight: 700;
+            min-width: 18px;
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            min-height: 100vh;
+        }
+
+        /* ─── SECTIONS ─── */
+        .section {
+            display: none;
+            min-height: 100vh;
+            padding: 3rem 3.5rem;
+            max-width: 1100px;
+        }
+        .section.active { display: block; }
+
+        /* ─── TYPOGRAPHY ─── */
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(8,145,178,0.1);
+            color: #0891b2;
+            border: 1px solid rgba(8,145,178,0.2);
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1rem;
+        }
+        h1.page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: #0f172a;
+            line-height: 1.2;
+            margin-bottom: 0.75rem;
+        }
+        .page-lead {
+            font-size: 1.05rem;
+            color: #475569;
+            line-height: 1.7;
+            max-width: 720px;
+            margin-bottom: 2.5rem;
+            border-left: 3px solid #0891b2;
+            padding-left: 1rem;
+        }
+        h2.section-heading {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            color: #0f172a;
+            margin: 2.5rem 0 1rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        h3.sub-heading {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0369a1;
+            margin: 1.5rem 0 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        p { line-height: 1.75; color: #334155; margin-bottom: 0.75rem; font-size: 0.92rem; }
+        a {
+            color: #0f766e;
+            font-weight: 700;
+            text-decoration-line: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 3px;
+            text-decoration-color: rgba(15,118,110,0.45);
+            background: linear-gradient(transparent 62%, rgba(20,184,166,0.16) 62%);
+            border-radius: 3px;
+            padding: 0 0.05rem;
+            transition: all 0.18s ease;
+        }
+        a:hover, a:focus-visible {
+            color: #115e59;
+            text-decoration-color: rgba(15,118,110,0.85);
+            background: linear-gradient(transparent 55%, rgba(20,184,166,0.28) 55%);
+        }
+        .card-text a, .callout a, .data-table a, li a, p a { word-break: break-word; }
+        ul.content-list { list-style: none; padding: 0; margin-bottom: 1rem; }
+        ul.content-list li {
+            padding: 0.4rem 0 0.4rem 1.4rem;
+            position: relative;
+            font-size: 0.88rem;
+            color: #334155;
+            line-height: 1.6;
+        }
+        ul.content-list li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: #0891b2;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* ─── CARDS ─── */
+        .card-grid { display: grid; gap: 1.25rem; margin-bottom: 1.5rem; }
+        .card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .card-grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        .card-accent { border-left: 4px solid #0891b2; }
+        .card-green { border-left: 4px solid #34d399; }
+        .card-amber { border-left: 4px solid #f59e0b; }
+        .card-red { border-left: 4px solid #ef4444; }
+        .card-purple { border-left: 4px solid #8b5cf6; }
+        .card-title {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #0f172a;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .card-text { font-size: 0.8rem; color: #64748b; line-height: 1.6; }
+
+        /* ─── TABLES ─── */
+        .data-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.82rem; }
+        .data-table th {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 0.65rem 0.85rem;
+            text-align: left;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+        .data-table td { padding: 0.6rem 0.85rem; color: #334155; border-bottom: 1px solid #f1f5f9; }
+        .data-table tr:hover td { background: #f8fafc; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+        .badge-blue { background: rgba(8,145,178,0.12); color: #0891b2; }
+        .badge-green { background: rgba(52,211,153,0.12); color: #059669; }
+        .badge-amber { background: rgba(245,158,11,0.12); color: #d97706; }
+        .badge-red { background: rgba(239,68,68,0.12); color: #dc2626; }
+        .badge-purple { background: rgba(139,92,246,0.12); color: #7c3aed; }
+        .badge-gray { background: rgba(100,116,139,0.12); color: #64748b; }
+
+        /* ─── CALLOUT BOXES ─── */
+        .callout {
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            font-size: 0.86rem;
+            line-height: 1.6;
+        }
+        .callout-blue { background: rgba(8,145,178,0.07); border: 1px solid rgba(8,145,178,0.2); color: #0c4a6e; }
+        .callout-green { background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.2); color: #064e3b; }
+        .callout-amber { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.2); color: #78350f; }
+        .callout-red { background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.2); color: #7f1d1d; }
+        .callout-title { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem; }
+
+        /* ─── STAT CARDS ─── */
+        .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.25rem 1rem;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .stat-num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: #0891b2; line-height: 1; }
+        .stat-label { font-size: 0.7rem; color: #64748b; margin-top: 0.3rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+
+        /* ─── WEEK PLAN ─── */
+        .week-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .week-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .week-num {
+            background: #0891b2;
+            color: white;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .week-title { font-weight: 700; font-size: 0.95rem; color: #0f172a; }
+        .week-meta { font-size: 0.72rem; color: #64748b; margin-top: 0.1rem; }
+        .week-body { font-size: 0.82rem; color: #475569; line-height: 1.65; }
+        .week-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+        .tag {
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .tag-blue { background: rgba(8,145,178,0.1); color: #0891b2; }
+        .tag-green { background: rgba(52,211,153,0.1); color: #059669; }
+        .tag-amber { background: rgba(245,158,11,0.1); color: #d97706; }
+
+        /* ─── CHECKLIST ─── */
+        .checklist { list-style: none; padding: 0; }
+        .checklist li {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+            color: #334155;
+            align-items: flex-start;
+        }
+        .checklist li::before {
+            content: '☐';
+            font-size: 1rem;
+            color: #0891b2;
+            flex-shrink: 0;
+            margin-top: -0.05rem;
+        }
+
+        /* ─── NO-HACER BOXES ─── */
+        .no-hacer {
+            background: rgba(239,68,68,0.04);
+            border: 1px solid rgba(239,68,68,0.15);
+            border-radius: 10px;
+            padding: 0.85rem 1.1rem 0.85rem 1.4rem;
+            margin-bottom: 0.65rem;
+            font-size: 0.84rem;
+            color: #7f1d1d;
+            position: relative;
+        }
+        .no-hacer::before {
+            content: '✗';
+            position: absolute;
+            left: 0.5rem;
+            top: 0.85rem;
+            color: #ef4444;
+            font-weight: 900;
+        }
+        .si-hacer {
+            background: rgba(52,211,153,0.04);
+            border: 1px solid rgba(52,211,153,0.15);
+            border-radius: 10px;
+            padding: 0.85rem 1.1rem 0.85rem 1.4rem;
+            margin-bottom: 0.65rem;
+            font-size: 0.84rem;
+            color: #064e3b;
+            position: relative;
+        }
+        .si-hacer::before {
+            content: '✓';
+            position: absolute;
+            left: 0.5rem;
+            top: 0.85rem;
+            color: #34d399;
+            font-weight: 900;
+        }
+
+        /* ─── CASE PANEL ─── */
+        .case-panel {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            border-radius: 14px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .case-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #7dd3fc;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .case-title { font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: white; margin-bottom: 0.75rem; }
+        .case-text { font-size: 0.82rem; color: #94a3b8; line-height: 1.7; }
+        .case-question {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.82rem;
+            color: #7dd3fc;
+        }
+        .case-reveal {
+            background: rgba(8,145,178,0.15);
+            border: 1px solid rgba(8,145,178,0.3);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: #bae6fd;
+            display: none;
+        }
+        .reveal-btn {
+            background: rgba(8,145,178,0.2);
+            border: 1px solid rgba(8,145,178,0.3);
+            color: #7dd3fc;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .reveal-btn:hover { background: rgba(8,145,178,0.3); }
+
+        /* ─── SCALE CARDS ─── */
+        .scale-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .scale-name { font-weight: 800; font-size: 1rem; color: #0f172a; }
+        .scale-full { font-size: 0.72rem; color: #64748b; margin-bottom: 0.75rem; font-style: italic; }
+        .scale-row { display: grid; grid-template-columns: 90px 1fr; gap: 0.4rem 0.6rem; font-size: 0.79rem; margin-top: 0.5rem; }
+        .scale-key { color: #0891b2; font-weight: 700; }
+        .scale-val { color: #475569; }
+        .scale-utility {
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            display: inline-block;
+        }
+        .utility-essential { background: rgba(52,211,153,0.15); color: #059669; }
+        .utility-useful { background: rgba(245,158,11,0.12); color: #d97706; }
+        .utility-academic { background: rgba(100,116,139,0.12); color: #64748b; }
+
+        /* ─── HEADER STRIPE ─── */
+        .page-header-stripe {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+            color: white;
+            padding: 2.5rem 3.5rem 2rem;
+            margin: -3rem -3.5rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header-stripe::after {
+            content: '';
+            position: absolute;
+            right: -60px; top: -60px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(8,145,178,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .header-eyebrow {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #7dd3fc;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .header-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            color: white;
+            line-height: 1.2;
+        }
+        .header-sub { font-size: 0.9rem; color: #94a3b8; margin-top: 0.5rem; max-width: 600px; }
+
+        /* ─── DIVIDER ─── */
+        hr.divider { border: none; border-top: 2px solid #f1f5f9; margin: 2rem 0; }
+
+        /* ─── MOBILE TOGGLE ─── */
+        .mobile-toggle {
+            display: none;
+            position: fixed; top: 1rem; left: 1rem;
+            z-index: 200;
+            background: #0f172a;
+            color: white;
+            border: none;
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            align-items: center; justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .mobile-toggle { display: flex; }
+            .section { padding: 1.5rem; }
+            .page-header-stripe { margin: -1.5rem -1.5rem 2rem; padding: 2rem 1.5rem 1.5rem; }
+            .card-grid-2, .card-grid-3, .card-grid-4, .stat-row { grid-template-columns: 1fr; }
+        }
+
+        /* ─── ANIMATIONS ─── */
+        .fade-in { animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ─── PRINT ─── */
+        @media print { .sidebar, .mobile-toggle { display: none; } .main-content { margin-left: 0; } .section { display: block !important; } }
+    </style>
+</head>
+<body>
+
+<button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">📋 Notebook Docente<br>Interconsulta MI</div>
+        <div class="sidebar-subtitle">Residente · Medicina Interna · 4 semanas</div>
+    </div>
+
+    <div class="sidebar-section">Bienvenida</div>
+    <a class="nav-item active" onclick="showSection('bienvenida')" href="#">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-num">00</span>
+        Portada y objetivos
+    </a>
+
+    <div class="sidebar-section">Marco Conceptual</div>
+    <a class="nav-item" onclick="showSection('internista-consultor')" href="#">
+        <span class="nav-icon">🩺</span>
+        <span class="nav-num">01</span>
+        El internista consultor
+    </a>
+    <a class="nav-item" onclick="showSection('valorar-ic')" href="#">
+        <span class="nav-icon">🔍</span>
+        <span class="nav-num">02</span>
+        Cómo valorar una IC
+    </a>
+    <a class="nav-item" onclick="showSection('escribir-comentario')" href="#">
+        <span class="nav-icon">📝</span>
+        <span class="nav-num">03</span>
+        El comentario en HCE
+    </a>
+
+    <div class="sidebar-section">Clínica</div>
+    <a class="nav-item" onclick="showSection('problemas-clinicos')" href="#">
+        <span class="nav-icon">⚕️</span>
+        <span class="nav-num">04</span>
+        Problemas frecuentes
+    </a>
+    <a class="nav-item" onclick="showSection('escalas')" href="#">
+        <span class="nav-icon">📊</span>
+        <span class="nav-num">05</span>
+        Escalas imprescindibles
+    </a>
+    <a class="nav-item" onclick="showSection('protocolos')" href="#">
+        <span class="nav-icon">📋</span>
+        <span class="nav-num">06</span>
+        Protocolos de consulta
+    </a>
+
+    <div class="sidebar-section">Práctica Segura</div>
+    <a class="nav-item" onclick="showSection('no-hacer')" href="#">
+        <span class="nav-icon">🚫</span>
+        <span class="nav-num">07</span>
+        Recomendaciones NO hacer
+    </a>
+    <a class="nav-item" onclick="showSection('lecturas')" href="#">
+        <span class="nav-icon">📚</span>
+        <span class="nav-num">08</span>
+        Lecturas esenciales
+    </a>
+
+    <div class="sidebar-section">Formación</div>
+    <a class="nav-item" onclick="showSection('casos')" href="#">
+        <span class="nav-icon">🧩</span>
+        <span class="nav-num">09</span>
+        Casos clínicos tipo
+    </a>
+    <a class="nav-item" onclick="showSection('plantillas')" href="#">
+        <span class="nav-icon">🗂️</span>
+        <span class="nav-num">10</span>
+        Plantillas razonamiento
+    </a>
+    <a class="nav-item" onclick="showSection('checklist')" href="#">
+        <span class="nav-icon">✅</span>
+        <span class="nav-num">11</span>
+        Checklist del residente
+    </a>
+    <a class="nav-item" onclick="showSection('plan-8-semanas')" href="#">
+        <span class="nav-icon">🗓️</span>
+        <span class="nav-num">12</span>
+        Plan 4 semanas
+    </a>
+    <a class="nav-item" onclick="showSection('autoevaluacion')" href="#">
+        <span class="nav-icon">📈</span>
+        <span class="nav-num">13</span>
+        Autoevaluación
+    </a>
+    <a class="nav-item" onclick="showSection('bitacora')" href="#">
+        <span class="nav-icon">✍️</span>
+        <span class="nav-num">14</span>
+        Diario reflexivo
+    </a>
+
+    <div style="padding: 1.5rem 1.25rem; margin-top: auto; border-top: 1px solid rgba(255,255,255,0.06);">
+        <div style="font-size: 0.65rem; color: #334155; line-height: 1.6;">
+            Basado en evidencia SEMI, EJIM, JHM<br>
+            Actualizado junio 2026
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 00 · PORTADA Y OBJETIVOS
+═══════════════════════════════════════════════════════ -->
+<section class="section active fade-in" id="bienvenida">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Notebook docente · Medicina Interna · Hospital Universitario Virgen del Rocío · Rotación de interconsultas y asistencia compartida</div>
+        <div class="header-title">Bienvenida al notebook<br>de interconsulta y asistencia<br>compartida</div>
+        <div class="header-sub">Una herramienta formativa práctica, honesta y actualizable para residentes de Medicina Interna en rotación hospitalaria. Servicio de Medicina Interna - Hospital Universitario Virgen del Rocío.</div>
+    </div>
+
+    <div class="stat-row">
+        <div class="stat-card">
+            <div class="stat-num">4</div>
+            <div class="stat-label">Semanas de rotación</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">15</div>
+            <div class="stat-label">Módulos del notebook</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">25+</div>
+            <div class="stat-label">Escalas valoradas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">10</div>
+            <div class="stat-label">Casos clínicos tipo</div>
+        </div>
+    </div>
+
+    <div class="callout callout-blue">
+        <div class="callout-title">📌 Nota del adjunto referente</div>
+        Este notebook no pretende sustituir el razonamiento clínico ni ser un manual exhaustivo. Está diseñado para orientar en los primeros días, aportar referencias sólidas, mostrar cómo razona un internista consultor y ayudar a reflexionar sobre la práctica real. Las mejores interconsultas no se aprenden solo leyendo: se aprenden haciéndolas, con supervisión, corrigiendo errores de forma segura y pensando en voz alta con el adjunto referente.
+    </div>
+
+    <h2 class="section-heading">Objetivos de la rotación</h2>
+    <div class="card-grid card-grid-2">
+        <div class="card card-accent">
+            <div class="card-title">🎯 Competencias clínicas</div>
+            <div class="card-text">Realizar valoraciones completas de pacientes complejos y pluripatológicos. Manejar los problemas médicos más frecuentes en interconsulta hospitalaria con seguridad y eficiencia.</div>
+        </div>
+        <div class="card card-green">
+            <div class="card-title">🤝 Competencias relacionales</div>
+            <div class="card-text">Comunicar recomendaciones de forma clara, útil y accionable. Entender qué necesita el servicio peticionario y construir una relación de confianza con otros equipos.</div>
+        </div>
+        <div class="card card-amber">
+            <div class="card-title">🏗️ Competencias organizativas</div>
+            <div class="card-text">Priorizar consultas según urgencia y complejidad. Gestionar el tiempo de manera eficiente. Conocer los flujos del hospital y los recursos disponibles.</div>
+        </div>
+        <div class="card card-purple">
+            <div class="card-title">⚖️ Competencias éticas</div>
+            <div class="card-text">Adecuar el esfuerzo terapéutico a los valores y pronóstico del paciente. Manejar la incertidumbre con honestidad. Reconocer y prevenir la iatrogenia.</div>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Qué encontrarás en este notebook</h2>
+    <p>Este notebook tiene <strong>14 módulos activos</strong> que puedes navegar desde el menú lateral. Está pensado como una herramienta viva: algunos módulos son de lectura rápida, otros requieren reflexión, y los módulos de autoevaluación y diario son para completar a lo largo de la rotación.</p>
+    <ul class="content-list">
+        <li><strong>Módulos 01–03:</strong> Marco conceptual del internista consultor: qué es, cómo valora, cómo escribe.</li>
+        <li><strong>Módulos 04–06:</strong> Clínica práctica: problemas frecuentes, escalas y protocolos de consulta rápida.</li>
+        <li><strong>Módulos 07–08:</strong> Práctica segura: qué no hacer y lecturas esenciales seleccionadas.</li>
+        <li><strong>Módulos 09–14:</strong> Herramientas formativas: casos, plantillas, checklist, plan de 4 semanas, autoevaluación y diario reflexivo.</li>
+    </ul>
+
+    <div class="callout callout-amber">
+        <div class="callout-title">⚠️ Supuesto honesto de partida</div>
+        La evidencia sobre los beneficios del comanejo internista es prometedora pero heterogénea. Los estudios de mayor calidad muestran que el internista solo no mejora resultados por sí mismo — lo que marca la diferencia es la integración real en el equipo, la comunicación efectiva y la continuidad asistencial. Tu trabajo en esta rotación tiene valor real si lo haces bien.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 01 · EL INTERNISTA CONSULTOR
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="internista-consultor">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 01 · Marco Conceptual</div>
+        <div class="header-title">Qué significa actuar<br>como internista consultor</div>
+        <div class="header-sub">Diferencias entre asistencia compartida, interconsulta puntual y comanejo. Modelos de referencia y posicionamiento de la SEMI.</div>
+    </div>
+
+    <h2 class="section-heading">Tres modelos que debes distinguir</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Modelo</th>
+                <th>Definición operativa</th>
+                <th>Responsabilidad</th>
+                <th>Contexto habitual</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Interconsulta puntual</strong></td>
+                <td>Valoración específica solicitada por otro servicio; comentario en HCE y conclusiones</td>
+                <td>Se mantiene en el servicio peticionario</td>
+                <td>Hospitalización, cualquier servicio</td>
+            </tr>
+            <tr>
+                <td><strong>Asistencia Compartida (AC)</strong></td>
+                <td>Seguimiento longitudinal conjunto con otro equipo; visita regular y toma de decisiones compartida</td>
+                <td>Compartida; el internista es corresponsable</td>
+                <td>Ortogeriatría, cirugía mayor</td>
+            </tr>
+            <tr>
+                <td><strong>Comanejo (Co-management)</strong></td>
+                <td>Integración formal del internista en el equipo quirúrgico/especializado; cogestión clínica</td>
+                <td>Máxima corresponsabilidad internista</td>
+                <td>Modelo americano de médico hospitalista</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 class="section-heading">El modelo español: posición de la SEMI</h2>
+    <p>La <strong>Sociedad Española de Medicina Interna (SEMI)</strong> publicó en 2016 dos documentos de posicionamiento sobre Asistencia Compartida e Interconsulta a través de su Grupo de Trabajo específico, coordinado por Eduardo Montero Ruiz (Hospital Ramón y Cajal, Madrid). El marco conceptual español reconoce tres pilares:</p>
+    <div class="card-grid card-grid-3">
+        <div class="card card-accent">
+            <div class="card-title">📖 Documento de AC (2016)</div>
+            <div class="card-text">Define la asistencia compartida, establece indicaciones, organización y modelo de trabajo. Publicado en <em>Rev Clin Esp</em>. <a href="https://www.sciencedirect.com/science/article/abs/pii/S001425651500185X?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Abrir documento</a>.</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">📖 Documento de IC (2016)</div>
+            <div class="card-text">Diferencia la interconsulta médica del modelo AC y propone estándares de calidad y de respuesta. <a href="https://www.revclinesp.es/es-principios-generales-interconsulta-medica-enfermos-articulo-S0014256515001848" target="_blank" rel="noopener noreferrer">Abrir referencia del grupo SEMI</a>.</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">📗 Libro SEMI (2017)</div>
+            <div class="card-text"><em>Asistencia Compartida e Interconsulta en Medicina Interna</em> (Elsevier España). Manual de referencia en castellano. <a href="https://tienda.elsevier.es/asistencia-compartida-9788413825014.html" target="_blank" rel="noopener noreferrer">Abrir ficha editorial</a>.</div>
+        </div>
+    </div>
+
+    <h2 class="section-heading">La identidad del internista consultor</h2>
+    <div class="callout callout-blue">
+        <div class="callout-title">🩺 Lo que te define como internista consultor</div>
+        No eres un especialista de órgano. Tu valor diferencial es la <strong>visión integral del paciente</strong>, la capacidad de manejar la complejidad y la multimorbilidad, y la habilidad para convertir problemas no estructurados en planes claros y accionables para otros equipos.
+    </div>
+
+    <div class="card-grid card-grid-2">
+        <div class="card card-green">
+            <div class="card-title">✅ Lo que sí aportas</div>
+            <div class="card-text">
+                <ul class="content-list" style="margin-bottom:0">
+                    <li>Visión sistémica del paciente pluripatológico</li>
+                    <li>Síntesis diagnóstica en entornos de incertidumbre</li>
+                    <li>Conciliación terapéutica y deprescripción razonada</li>
+                    <li>Adecuación del esfuerzo terapéutico</li>
+                    <li>Identificación de problemas no reconocidos</li>
+                    <li>Coordinación con Atención Primaria al alta</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card card-red">
+            <div class="card-title">⚠️ Lo que no debes hacer</div>
+            <div class="card-text">
+                <ul class="content-list" style="margin-bottom:0">
+                    <li>Duplicar el trabajo del especialista solicitante</li>
+                    <li>Generar solicitudes diagnósticas innecesarias</li>
+                    <li>Escribir consultas que no responden la pregunta clínica</li>
+                    <li>Asumir responsabilidades más allá del rol consultivo</li>
+                    <li>Dar recomendaciones vagas o no priorizadas</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Referentes internacionales: Hospital Medicine y Perioperative Medicine</h2>
+    <p>El modelo americano de <strong>médico hospitalista</strong> (Society of Hospital Medicine, SHM) ha documentado de forma sistemática las competencias del <em>hospitalist</em> como consultor interno. El modelo británico de <strong>Perioperative Medicine</strong> (RCP London) aporta un marco útil de gestión del riesgo quirúrgico y organización asistencial. Referencias principales: <a href="https://www.hospitalmedicine.org/" target="_blank" rel="noopener noreferrer">Society of Hospital Medicine</a> y <a href="https://www.rcp.ac.uk/improving-care/resources/acute-care-toolkit-4-delivering-a-12-hour-7-day-consultant-presence-on-the-acute-medical-unit/" target="_blank" rel="noopener noreferrer">Royal College of Physicians – Acute care toolkit</a>.</p>
+    <table class="data-table">
+        <thead>
+            <tr><th>Modelo</th><th>Sociedad</th><th>Publicaciones clave</th><th>Aplicabilidad España</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Hospital Medicine</td><td>SHM (EE.UU.)</td><td>Journal of Hospital Medicine; Core Competencies in HM</td><td><span class="badge badge-green">Alta (adaptada)</span></td></tr>
+            <tr><td>Perioperative Medicine</td><td>RCP London / AoMRC</td><td>Perioperative Medicine: The Pathway to Better Surgical Care (2015)</td><td><span class="badge badge-green">Alta</span></td></tr>
+            <tr><td>Ortogeriatría</td><td>BOA / BGS (UK)</td><td>Blue Book (2007, 2019); estudios FOCUS, Kosse</td><td><span class="badge badge-green">Alta</span></td></tr>
+            <tr><td>Medical Consultation</td><td>ACP (EE.UU.)</td><td>Goldman &amp; Ausiello; Curbside Consultation; JHM</td><td><span class="badge badge-amber">Media (contexto diferente)</span></td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 02 · CÓMO VALORAR UNA IC
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="valorar-ic">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 02 · Marco Operativo</div>
+        <div class="header-title">Cómo valorar<br>una interconsulta</div>
+        <div class="header-sub">Los pasos que un internista senior ejecuta de forma casi automática — y que un residente necesita interiorizar con práctica deliberada.</div>
+    </div>
+
+    <h2 class="section-heading">Los 10 pasos de una IC de calidad</h2>
+    <div class="card-grid card-grid-2">
+        <div class="card card-accent"><div class="card-title">1️⃣ Lee la petición con criterio</div><div class="card-text">Identifica la <strong>pregunta real</strong> (no siempre es lo que dice el texto). Detecta si hay urgencia real o urgencia percibida. Si la pregunta es ambigua, llama antes de ver al paciente.</div></div>
+        <div class="card card-accent"><div class="card-title">2️⃣ Lee la historia antes de entrar</div><div class="card-text">Contexto clínico, antecedentes relevantes, medicación actual, evolución reciente. Llegar a ver al paciente sin leer la historia es un error frecuente y evitable.</div></div>
+        <div class="card card-accent"><div class="card-title">3️⃣ Presenta, escucha y examina</div><div class="card-text">No delegues la anamnesis solo en la historia. El paciente puede darte información crucial. Haz una exploración física dirigida al problema, no protocolaria.</div></div>
+        <div class="card card-accent"><div class="card-title">4️⃣ Formula la hipótesis diagnóstica</div><div class="card-text">Antes de pedir pruebas, construye el diagnóstico diferencial. La pregunta clave: <em>¿qué necesito saber que aún no sé?</em> No solicites pruebas si no cambiarán el manejo.</div></div>
+        <div class="card card-accent"><div class="card-title">5️⃣ Valora la complejidad real</div><div class="card-text">Aplica PROFUND si es pluripatológico. Valora fragilidad (CFS). Revisa la medicación completa. Detecta problemas adicionales no incluidos en la petición.</div></div>
+        <div class="card card-accent"><div class="card-title">6️⃣ Prioriza los problemas</div><div class="card-text">Distingue lo que necesita atención inmediata de lo que puede esperar. No todo lo que encuentres necesita abordarse en esta consulta. Menos es más.</div></div>
+        <div class="card card-accent"><div class="card-title">7️⃣ Comunica con el equipo solicitante</div><div class="card-text">Si el resultado es urgente o modifica el plan de forma importante, llama antes de escribir. No dejes mensajes urgentes solo en la historia electrónica.</div></div>
+        <div class="card card-accent"><div class="card-title">8️⃣ Escribe el comentario</div><div class="card-text">Ver Módulo 03. Responde la pregunta, resume tu razonamiento, da recomendaciones concretas y priorizadas. Indica si requiere seguimiento.</div></div>
+        <div class="card card-accent"><div class="card-title">9️⃣ Verifica la implementación</div><div class="card-text">Si el caso es complejo o tus recomendaciones suponen un cambio importante, comprueba al día siguiente que se han aplicado.</div></div>
+        <div class="card card-accent"><div class="card-title">🔟 Cierra o programa seguimiento</div><div class="card-text">Indica explícitamente si la consulta está cerrada o si requieres reevaluar. No dejes consultas "abiertas" indefinidamente sin criterio.</div></div>
+    </div>
+
+    <h2 class="section-heading">Priorización: el ABC de urgencia en IC</h2>
+    <table class="data-table">
+        <thead><tr><th>Nivel</th><th>Criterio</th><th>Tiempo respuesta</th><th>Ejemplos</th></tr></thead>
+        <tbody>
+            <tr><td><span class="badge badge-red">URGENTE</span></td><td>Compromiso vital inmediato o diagnóstico tiempo-dependiente</td><td>Inmediata (&lt;30 min)</td><td>Sepsis, TEP masivo, delirium con agitación grave, crisis hiperglucémica</td></tr>
+            <tr><td><span class="badge badge-amber">PRIORITARIA</span></td><td>Situación inestable que necesita valoración en el turno</td><td>&lt;2 horas</td><td>Descompensación IC, IRA grave, alteración hidroelectrolítica severa</td></tr>
+            <tr><td><span class="badge badge-blue">PROGRAMADA</span></td><td>Valoración que puede esperar al horario habitual</td><td>En el día</td><td>Control glucémico, ajuste anticoagulación, pluripatológico estable</td></tr>
+            <tr><td><span class="badge badge-gray">DIFERIDA</span></td><td>Valoración que puede hacerse al día siguiente</td><td>&lt;24 horas</td><td>Optimización tratamiento crónico, valoración fragilidad prealta</td></tr>
+        </tbody>
+    </table>
+
+    <div class="callout callout-amber">
+        <div class="callout-title">⚠️ Trampa frecuente en residentes</div>
+        La urgencia de la petición no siempre corresponde a la urgencia clínica real. Aprende a re-priorizar con criterio propio — pero comunícalo siempre al equipo solicitante cuando cambias la prioridad hacia abajo.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 03 · EL COMENTARIO EN HCE
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="escribir-comentario">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 03 · Comunicación Escrita</div>
+        <div class="header-title">Cómo escribir un comentario<br>útil en la historia clínica</div>
+        <div class="header-sub">El comentario de IC es un documento clínico, comunicativo y medico-legal. Escribir bien es una competencia core del internista consultor.</div>
+    </div>
+
+    <h2 class="section-heading">Estructura del comentario de IC</h2>
+    <div class="callout callout-blue">
+        <div class="callout-title">📝 Plantilla SOAP adaptada a IC</div>
+        <p><strong>SOAP</strong> es el acrónimo clásico de <strong>Subjective, Objective, Assessment, Plan</strong>:</p>
+        <ul class="content-list">
+            <li><strong>S · Subjective:</strong> motivo de petición y síntesis del relato del paciente, centrados en la pregunta clínica.</li>
+            <li><strong>O · Objective:</strong> datos relevantes de exploración física, analítica, pruebas de imagen y tratamientos en curso.</li>
+            <li><strong>A · Assessment:</strong> juicio clínico internista, con problema priorizado y diagnóstico diferencial razonado.</li>
+            <li><strong>P · Plan:</strong> recomendaciones concretas, priorizadas y accionables para el servicio peticionario.</li>
+        </ul>
+
+        <strong>1. Motivo de consulta reproducido:</strong> Enuncia la pregunta que te hacen.<br>
+        <strong>2. Síntesis clínica relevante:</strong> Antecedentes clave, medicación relevante, situación actual. Sé breve — no copies la historia.<br>
+        <strong>3. Hallazgos de tu valoración:</strong> Lo que tú has añadido: exploración, reinterpretación de datos, valoración funcional/fragilidad.<br>
+        <strong>4. Impresión diagnóstica razonada:</strong> Tu hipótesis de trabajo y diagnóstico diferencial (jerarquizado).<br>
+        <strong>5. Recomendaciones concretas y priorizadas:</strong> Numeradas, accionables, sin ambigüedad.<br>
+        <strong>6. Plan de seguimiento:</strong> Indica si cerramos, si revisaremos, y cuándo.
+    </div>
+
+    <h2 class="section-heading">Qué hace bueno un comentario de IC</h2>
+    <div class="card-grid card-grid-2">
+        <div class="card card-green">
+            <div class="card-title">✅ Características de un buen comentario</div>
+            <div class="card-text">
+                <ul class="content-list" style="margin-bottom:0">
+                    <li>Responde exactamente la pregunta formulada</li>
+                    <li>Aporta valor añadido sobre lo ya documentado</li>
+                    <li>Las recomendaciones son específicas y ejecutables</li>
+                    <li>Tiene extensión adecuada (no 2 líneas, no 3 páginas)</li>
+                    <li>Usa lenguaje claro, sin jerga innecesaria</li>
+                    <li>Indica explícitamente si requiere seguimiento</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card card-red">
+            <div class="card-title">❌ Errores más frecuentes en residentes</div>
+            <div class="card-text">
+                <ul class="content-list" style="margin-bottom:0">
+                    <li>Copiar toda la historia sin síntesis</li>
+                    <li>No responder la pregunta concreta</li>
+                    <li>Recomendaciones vagas: "valorar…", "considerar…"</li>
+                    <li>Solicitar pruebas sin justificación explícita</li>
+                    <li>Dar 10 recomendaciones sin priorizarlas</li>
+                    <li>No indicar si el caso requiere reevaluación</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Ejercicio: evalúa estos dos comentarios</h2>
+    <div class="case-panel">
+        <div class="case-label">Ejercicio de reflexión · Módulo 03</div>
+        <div class="case-title">Paciente de 78 años con FA postoperatoria tras cirugía de cadera</div>
+        <div class="case-text"><strong>Comentario A:</strong> "Paciente de 78 años con antecedentes de HTA, DM tipo 2, insuficiencia renal crónica estadio 3b (FGe 38 ml/min/1.73m²), intervenido hace 48h de prótesis total de cadera. Presenta FA de nueva aparición desde esta mañana, FC 120 lpm, TA 130/80, sin signos de ICC. ECG confirma FA. No signos de inestabilidad hemodinámica. A su juicio se puede iniciar control de frecuencia con bisoprolol 2.5 mg/24h ajustado a función renal. Valorar anticoagulación a las 48-72 horas una vez estabilizado, preferentemente con ACOD ajustado a FGe (rivaroxabán o apixabán con dosis reducida). CHA₂DS₂-VASc = 4 (edad, sexo, HTA, DM). Revisaremos mañana."</div>
+        <div class="case-text" style="margin-top:0.75rem"><strong>Comentario B:</strong> "Paciente con FA postoperatoria. Control de frecuencia. Anticoagulación cuando proceda. Seguimiento por MI."</div>
+        <div class="case-question">¿Cuál es mejor y por qué? ¿Qué falta en cada uno? Comenta con el adjunto referente.</div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 04 · PROBLEMAS CLÍNICOS FRECUENTES
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="problemas-clinicos">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 04 · Clínica Práctica</div>
+        <div class="header-title">Problemas clínicos frecuentes<br>en interconsulta hospitalaria</div>
+        <div class="header-sub">Los 20 problemas que un residente encuentra con mayor frecuencia y los principios básicos de abordaje internista.</div>
+    </div>
+
+    <h2 class="section-heading">Mapa de problemas por área</h2>
+    <div class="card-grid card-grid-3">
+        <div class="card card-accent">
+            <div class="card-title">🫁 Respiratorio</div>
+            <div class="card-text">Disnea aguda · Descompensación EPOC · Neumonía/IRA grave (insuficiencia respiratoria aguda grave) · TEP · Derrame pleural · IC con predominio pulmonar</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">❤️ Cardiovascular</div>
+            <div class="card-text">IC descompensada · Síncope · FA de nueva aparición · Anticoagulación perioperatoria · HTA no controlada · Arritmias</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">🧠 Neurológico/Mental</div>
+            <div class="card-text">Delirium · Síndrome confusional agudo · Deterioro cognitivo agudizado · Crisis epiléptica · ACV en agudo perioperatorio</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">🦠 Infección/Sepsis</div>
+            <div class="card-text">Sepsis de foco no aclarado · Fiebre en postoperatorio · ITU en pluripatológico · Bacteriemia/candidemia · Infección por C. difficile</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">🩸 Metabólico/Renal</div>
+            <div class="card-text">IRA/AKI · Alteraciones hidroelectrolíticas (Na, K, Ca) · Descompensación diabética · Anemia aguda · Coagulopatía</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">👴 Geriátrico/Funcional</div>
+            <div class="card-text">Paciente frágil · Caídas · Deterioro funcional agudo · Desnutrición · Úlceras por presión · Adecuación del esfuerzo terapéutico</div>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Abordaje del paciente pluripatológico — Principios SEMI</h2>
+    <p>El <strong>paciente pluripatológico (PP)</strong> está definido en el proceso asistencial integrado del SAS y en los documentos del Grupo de Pluripatología de la SEMI. Más del 70% de los ingresos en series de Medicina Interna en hospitales terciarios tienen características de PP. Las recomendaciones sobre la valoración integral y multidimensional del anciano hospitalizado que plantea la Sociedad Española de Medicina Interna están recogidas en este <a href="https://www.sciencedirect.com/science/article/abs/pii/S0014256520302733?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">documento</a>.</p>
+    <table class="data-table">
+        <thead><tr><th>Criterio SEMI-PP</th><th>Categoría</th></tr></thead>
+        <tbody>
+            <tr><td>Insuficiencia cardiaca crónica con disnea ≥ CF II NYHA</td><td><span class="badge badge-blue">A</span></td></tr>
+            <tr><td>Cardiopatía isquémica crónica</td><td><span class="badge badge-blue">A</span></td></tr>
+            <tr><td>Enfermedad cerebrovascular: AIT, ictus, demencia vascular</td><td><span class="badge badge-purple">B</span></td></tr>
+            <tr><td>EPOC con FEV1 &lt; 65% o disnea ≥ CF II MRC</td><td><span class="badge badge-green">C</span></td></tr>
+            <tr><td>Insuficiencia renal crónica (Cr &gt; 1,4 mg/dl ♂ / &gt; 1,3 mg/dl ♀)</td><td><span class="badge badge-amber">D</span></td></tr>
+            <tr><td>DM con complicaciones orgánicas</td><td><span class="badge badge-amber">D</span></td></tr>
+            <tr><td>Hepatopatía crónica con hipertensión portal o Child B/C</td><td><span class="badge badge-red">E</span></td></tr>
+            <tr><td>Neoplasia activa o con secuelas funcionales importantes</td><td><span class="badge badge-red">F</span></td></tr>
+        </tbody>
+    </table>
+    <p style="font-size:0.8rem; color:#64748b;">Definición de PP: ≥2 enfermedades crónicas de distintas categorías, al menos una de ellas causa de ingreso hospitalario en los últimos 12 meses.</p>
+
+    <h2 class="section-heading">Sepsis: manejo inicial en IC hospitalaria</h2>
+    <div class="callout callout-red">
+        <div class="callout-title">⚡ Bundles Surviving Sepsis Campaign (SSC 2018, actualización 2021)</div>
+        <strong>En la primera hora:</strong> medir lactato, hemocultivos x2 antes de antibióticos, antibióticos de amplio espectro, 30 ml/kg cristaloides si hipotensión/lactato &gt;4, noradrenalina si persiste hipotensión.<br>
+        <strong>qSOFA ≥2 puntos</strong> (FR≥22, alteración mental, TAS≤100) → activar protocolo sepsis.<br>
+        <strong>Recuerda:</strong> el qSOFA tiene baja sensibilidad — no descartes sepsis si es negativo en contexto sospechoso.<br>
+        <a class="badge badge-green" href="https://link.springer.com/article/10.1007/s00134-021-06506-y" target="_blank" rel="noopener noreferrer">Surviving Sepsis Campaign 2021</a>
+    </div>
+
+    <h2 class="section-heading">Delirium: identificación y manejo no farmacológico</h2>
+    <p>El delirium afecta al 15-40% de los pacientes hospitalizados mayores y es un marcador de mal pronóstico. La identificación precoz con <strong>CAM</strong> (Confusion Assessment Method) es la intervención más importante. El tratamiento no farmacológico es la base: reorientación, movilización precoz, control del ciclo vigilia-sueño, corrección de la deshidratación y el dolor.</p>
+    <div class="callout callout-amber">
+        <div class="callout-title">💊 Farmacología del delirium: evidencia modesta</div>
+        Ni haloperidol ni antipsicóticos atípicos han demostrado reducir la duración del delirium en ECA de calidad. Reservar para agitación con riesgo de daño. Evitar benzodiacepinas salvo delirium por abstinencia alcohólica.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 05 · ESCALAS IMPRESCINDIBLES
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="escalas">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 05 · Herramientas de Apoyo</div>
+        <div class="header-title">Escalas imprescindibles<br>para el internista consultor</div>
+        <div class="header-sub">Inventario crítico y razonado — no todas las escalas son igualmente útiles en la práctica clínica real.</div>
+    </div>
+
+    <div class="callout callout-amber">
+        <div class="callout-title">⚠️ Principio fundamental sobre escalas</div>
+        Una escala es una herramienta de apoyo, no un sustituto del juicio clínico. Una escala mal aplicada en el contexto equivocado puede ser más peligrosa que no aplicar ninguna. Conoce qué mide cada escala, cuándo usarla y, sobre todo, cuáles son sus limitaciones.
+    </div>
+
+    <h2 class="section-heading">Escalas de pronóstico y complejidad</h2>
+    <div class="card-grid card-grid-2">
+        <div class="scale-card">
+            <div class="scale-name">PROFUND</div>
+            <div class="scale-full">Índice pronóstico del paciente pluripatológico — SEMI</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Mortalidad a 1 año en PP; predictor de resultados adversos</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Todo paciente pluripatológico hospitalizado; especialmente pre-alta</div>
+                <div class="scale-key">Límites</div><div class="scale-val">Validada en población española de MI; no generalizable a quirúrgicos</div>
+                <div class="scale-key">Utilidad</div><div class="scale-val">Alta — diseñada y validada en contexto español (Bernabéu-Wittel, 2011)</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Imprescindible en contexto español</span>
+        </div>
+        <div class="scale-card">
+            <div class="scale-name">Índice de Charlson</div>
+            <div class="scale-full">Charlson Comorbidity Index (CCI)</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Carga de comorbilidad; predictor de mortalidad a 10 años</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Investigación clínica; ajuste en estudios comparativos</div>
+                <div class="scale-key">Límites</div><div class="scale-val">No diseñado para decisión clínica individual; suma sin ponderar impacto real</div>
+                <div class="scale-key">Utilidad</div><div class="scale-val">Académica principalmente — útil para contextualizar, no para decidir</div>
+            </div>
+            <span class="scale-utility utility-academic">📖 Más académico que práctico</span>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Escalas funcionales y fragilidad</h2>
+    <div class="card-grid card-grid-3">
+        <div class="scale-card">
+            <div class="scale-name">Barthel</div>
+            <div class="scale-full">Índice de Barthel (ABVD)</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Actividades básicas de la vida diaria (0-100)</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Basal y al ingreso en todos los mayores; fundamental en valoración geriátrica</div>
+                <div class="scale-key">Límites</div><div class="scale-val">No detecta deterioros sutiles; efecto techo en pacientes activos</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Imprescindible</span>
+        </div>
+        <div class="scale-card">
+            <div class="scale-name">Clinical Frailty Scale</div>
+            <div class="scale-full">CFS — Rockwood (1-9)</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Fragilidad global (1=muy en forma, 9=enfermedad terminal)</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Todo paciente ≥65 años; especialmente pre-procedimiento mayor</div>
+                <div class="scale-key">Límites</div><div class="scale-val">Subjetiva; requiere conocer estado basal previo al ingreso</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Imprescindible</span>
+        </div>
+        <div class="scale-card">
+            <div class="scale-name">Pfeiffer</div>
+            <div class="scale-full">Short Portable Mental Status Questionnaire</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Cribado deterioro cognitivo (10 ítems, 0-10)</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Cribado rápido en urgencias y plantas; no para diagnóstico</div>
+                <div class="scale-key">Límites</div><div class="scale-val">Influenciado por nivel educativo; no diferencia tipos de demencia</div>
+            </div>
+            <span class="scale-utility utility-useful">✔️ Útil en cribado rápido</span>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Escalas de gravedad en urgencias/agudo</h2>
+    <div class="card-grid card-grid-2">
+        <div class="scale-card">
+            <div class="scale-name">NEWS2</div>
+            <div class="scale-full">National Early Warning Score 2 (RCP UK)</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Riesgo de deterioro clínico y muerte precoz en hospitalizado (FR, SpO2, TA, FC, T°, nivel consciencia)</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Triaje en urgencias, seguimiento en plantas, activación de equipos de respuesta rápida</div>
+                <div class="scale-key">Límites</div><div class="scale-val">No validado igual en todas las poblaciones; SpO2 en EPOC requiere escala C</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Estándar de referencia en hospitales</span>
+        </div>
+        <div class="scale-card">
+            <div class="scale-name">qSOFA / SOFA</div>
+            <div class="scale-full">Quick SOFA y Sequential Organ Failure Assessment</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">qSOFA: cribado rápido de sepsis (3 ítems). SOFA: disfunción orgánica y mortalidad</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">qSOFA en cribado urgencias/planta; SOFA completo en sepsis confirmada</div>
+                <div class="scale-key">Límites</div><div class="scale-val">qSOFA baja sensibilidad (no descartar sepsis si negativo); SOFA requiere gasometría y analítica</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Imprescindible en sepsis</span>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Escalas respiratorias y TEP</h2>
+    <div class="card-grid card-grid-3">
+        <div class="scale-card">
+            <div class="scale-name">CURB-65</div>
+            <div class="scale-full">Pneumonia Severity Score (BTS)</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Gravedad NAC (0-5); orienta ingreso vs. ambulatorio</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Toda NAC adulto en urgencias</div>
+                <div class="scale-key">Límites</div><div class="scale-val">No incluye comorbilidad; el clínico puede superar la indicación</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Estándar BTS/SEPAR</span>
+        </div>
+        <div class="scale-card">
+            <div class="scale-name">Wells TEP / Wells TVP</div>
+            <div class="scale-full">Criterios de Wells para probabilidad pretest</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Probabilidad clínica pretest de TEP o TVP</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Antes de solicitar TC-AP o eco doppler; guía necesidad de dímero D</div>
+                <div class="scale-key">Límites</div><div class="scale-val">Subjetiva en ítem "diagnóstico alternativo"; requiere práctica</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Fundamental en TEP/TVP</span>
+        </div>
+        <div class="scale-card">
+            <div class="scale-name">sPESI</div>
+            <div class="scale-full">Simplified Pulmonary Embolism Severity Index</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Gravedad del TEP y mortalidad a 30 días (6 ítems binarios)</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Una vez confirmado TEP; orienta tratamiento ambulatorio vs. ingreso</div>
+                <div class="scale-key">Límites</div><div class="scale-val">No substituye ecocardiografía en TEP de riesgo intermedio</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Guías ESC 2019</span>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Escalas cardíacas y de anticoagulación</h2>
+    <div class="card-grid card-grid-2">
+        <div class="scale-card">
+            <div class="scale-name">CHA₂DS₂-VASc</div>
+            <div class="scale-full">Stroke risk in non-valvular AF</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Riesgo anual de ictus en FA no valvular (0-9 puntos)</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Todo paciente con FA para indicación de anticoagulación</div>
+                <div class="scale-key">Límites</div><div class="scale-val">No discrimina bien en puntuaciones intermedias; no considera función renal</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Guías ESC 2020</span>
+        </div>
+        <div class="scale-card">
+            <div class="scale-name">HAS-BLED</div>
+            <div class="scale-full">Hemorragia con anticoagulación en FA</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Riesgo hemorrágico en anticoagulados con FA (0-9)</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Como contrapeso al CHA₂DS₂-VASc; identifica factores modificables</div>
+                <div class="scale-key">Límites</div><div class="scale-val">Una puntuación alta no contraindica anticoagulaciónSS; guía corrección de factores</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Útil para identificar factores modificables</span>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Escalas geriátricas y delirium</h2>
+    <div class="card-grid card-grid-2">
+        <div class="scale-card">
+            <div class="scale-name">CAM</div>
+            <div class="scale-full">Confusion Assessment Method — Inouye 1990</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Diagnóstico de delirium (inicio agudo + inatención + pensamiento desorganizado o alteración consciencia)</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Todo paciente hospitalizado con cambio agudo de conducta; uso diario en UCI</div>
+                <div class="scale-key">Límites</div><div class="scale-val">Requiere entrenamiento; versión ICU-CAM diferente; no cuantifica gravedad</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Gold standard diagnóstico delirium</span>
+        </div>
+        <div class="scale-card">
+            <div class="scale-name">STOPP/START v3</div>
+            <div class="scale-full">Screening Tool of Older Persons' Prescriptions (2023)</div>
+            <div class="scale-row">
+                <div class="scale-key">Qué mide</div><div class="scale-val">Medicación inapropiada (STOPP: 190 criterios) y omitida (START: 34 criterios) en mayores</div>
+                <div class="scale-key">Cuándo</div><div class="scale-val">Revisión farmacológica en todo mayor ≥65 con plurimedicación (≥5 fármacos)</div>
+                <div class="scale-key">Límites</div><div class="scale-val">Extenso para aplicación rutinaria; idealmente con farmacéutico clínico</div>
+            </div>
+            <span class="scale-utility utility-essential">🌟 Versión 2023 más actualizada</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 06 · PROTOCOLOS DE CONSULTA RÁPIDA
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="protocolos">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 06 · Protocolos</div>
+        <div class="header-title">Protocolos de consulta rápida<br>y fuentes de referencia</div>
+        <div class="header-sub">Recursos fiables, organizados por área y con criterio sobre cuándo y cómo usarlos en la práctica clínica real.</div>
+    </div>
+
+    <h2 class="section-heading">Recursos de consulta rápida: jerarquía recomendada</h2>
+    <table class="data-table">
+        <thead><tr><th>Recurso</th><th>Fortaleza</th><th>Limitación</th><th>Recomendación</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><strong>BMJ Best Practice</strong></td>
+                <td>Actualizado, basado en GPC, accesible en app</td>
+                <td>Suscripción necesaria; no siempre aplica al contexto español</td>
+                <td><span class="badge badge-green">Referencia primera línea</span></td>
+            </tr>
+            <tr>
+                <td><strong>UpToDate</strong></td>
+                <td>Exhaustivo, bien actualizado, muy completo</td>
+                <td>Caro; puede ser excesivo para la urgencia; orientación americana</td>
+                <td><span class="badge badge-blue">Referencia de apoyo</span></td>
+            </tr>
+            <tr>
+                <td><strong>Guías ESC/ERS/IDSA</strong></td>
+                <td>Gold standard por especialidad; rigor metodológico</td>
+                <td>Extensas; no todas tienen resumen de bolsillo</td>
+                <td><span class="badge badge-green">Referencia primaria por área</span></td>
+            </tr>
+            <tr>
+                <td><strong>Guías SEMI / GeSEA / otras</strong></td>
+                <td>Contexto español; pluripatología; IC; PP</td>
+                <td>No siempre disponibles en app</td>
+                <td><span class="badge badge-green">Imprescindibles para MI en España</span></td>
+            </tr>
+            <tr>
+                <td><strong>Choosing Wisely / No-hacer SEMI</strong></td>
+                <td>Deprescripción, pruebas innecesarias, iatrogenia</td>
+                <td>No cubren todos los escenarios</td>
+                <td><span class="badge badge-blue">Módulo 07 de este notebook</span></td>
+            </tr>
+            <tr>
+                <td><strong>Protocolos del propio hospital</strong></td>
+                <td>Adaptados a recursos locales; legalmente relevantes</td>
+                <td>Calidad variable; no siempre actualizados</td>
+                <td><span class="badge badge-amber">Conocer y respetar; alertar si obsoletos</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 class="section-heading">Guías clave por área clínica</h2>
+    <div class="card-grid card-grid-2">
+        <div class="card card-accent"><div class="card-title">🫁 Infección respiratoria / NAC</div><div class="card-text">SEPAR/SEMI 2020 (NAC adulto) · ERS/ESCMID 2023 · IDSA/ATS 2019 · BMJ BP: Pneumonia. Criterios ingreso: CURB-65 ≥2 o PSI III-V. Tratamiento empírico basado en gravedad y comorbilidad.</div></div>
+        <div class="card card-accent"><div class="card-title">❤️ Insuficiencia cardiaca — ESC 2021 + Focused Update 2023</div><div class="card-text">En la insuficiencia cardiaca aguda descompensada con congestión, los diuréticos IV de asa son el tratamiento inicial de referencia. La respuesta debe reevaluarse precozmente, pudiendo utilizarse la diuresis horaria y el sodio urinario puntual como marcadores de eficacia diurética. En la IC con fracción de eyección reducida, el tratamiento modificador de pronóstico se estructura en cuatro pilares: bloqueo del sistema renina-angiotensina/neprilisina —IECA/ARA-II/ARNI según perfil—, betabloqueante, antagonista mineralocorticoide e inhibidor SGLT2. La actualización ESC 2023 refuerza especialmente el papel de los iSGLT2 en el espectro de la insuficiencia cardiaca. <a class="badge badge-green" href="https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/focused-update-on-heart-failure/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">ESC Focused Update 2023</a></div></div>
+        <div class="card card-accent"><div class="card-title">🩸 TEP / TVP</div><div class="card-text">ESC PE Guidelines 2019. Estratificación de riesgo: masivo-submasivo-bajo riesgo. ACOD como primera línea salvo contraindicación. Anticoagulación al menos 3 meses. sPESI para decisión hospitalización.</div></div>
+        <div class="card card-accent"><div class="card-title">🦠 Sepsis</div><div class="card-text">Surviving Sepsis Campaign 2021 (SSC). Hour-1 bundle. Antibióticos en primera hora. Procalcitonina para desescalada. Evaluación diaria de adecuación antibiótica. Cultivos de control.</div></div>
+        <div class="card card-accent"><div class="card-title">🧪 IRA / AKI</div><div class="card-text">KDIGO AKI 2012 (actualización 2024). Criterios diagnósticos. AVOID triggers (contraste, AINE, IECA en AKI activo). Volumen según causa. Nefrología si AKI estadio 3 o etiología oscura.</div></div>
+        <div class="card card-accent"><div class="card-title">💊 Anticoagulación perioperatoria</div><div class="card-text">ACCP/ESC 2022. Puente heparina: alto riesgo tromboembólico. ACO interrumpir según fármaco y procedimiento. ACOD: stop 24-48h (48-72h si alto riesgo hemorrágico). Escasa indicación de "puente" con ACOD.</div></div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 07 · RECOMENDACIONES NO HACER
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="no-hacer">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 07 · Seguridad Clínica</div>
+        <div class="header-title">Recomendaciones de<br>"No Hacer" en interconsulta</div>
+        <div class="header-sub">Basado en Choosing Wisely España, SEMI No-hacer, y evidencia de iatrogenia hospitalaria. Lo que no se hace es tan importante como lo que se hace.</div>
+    </div>
+
+    <div class="callout callout-red">
+        <div class="callout-title">🚫 Principio Primum Non Nocere en IC</div>
+        En interconsulta, la iatrogenia por omisión y la iatrogenia por acción tienen el mismo peso. Una petición de prueba innecesaria, un antibiótico de amplio espectro injustificado o una restricción de actividad no indicada pueden causar tanto daño como no detectar una patología.
+    </div>
+
+    <h2 class="section-heading">No hacer diagnóstico</h2>
+    <div class="no-hacer">No solicitar prueba de imagen (TC, eco) sin hipótesis diagnóstica previa y sin que el resultado vaya a cambiar el manejo clínico.</div>
+    <div class="no-hacer">No solicitar hemocultivos en pacientes con fiebre de baja probabilidad infecciosa solo por protocolo o presión del equipo.</div>
+    <div class="no-hacer">No repetir analítica completa en cada IC si hay resultados recientes (&lt;12h) y el paciente está estable.</div>
+    <div class="no-hacer">No pedir dímero D sin probabilidad pretest definida (Wells ≤4 en TEP / ≤1 en TVP). Un dímero positivo en contexto no apropiado genera una cascada diagnóstica innecesaria.</div>
+    <div class="no-hacer">No interpretar el troponina elevada como "SCA" sin considerar elevación no isquémica (miocarditis, sepsis, IC aguda, TEP, RAVI, insuficiencia renal).</div>
+
+    <h2 class="section-heading">No hacer terapéutico</h2>
+    <div class="no-hacer">No iniciar antibióticos de amplio espectro en procesos sin evidencia de infección bacteriana activa (fiebre tumoral, reacción medicamentosa, inflamación post-quirúrgica).</div>
+    <div class="no-hacer">No mantener sonda vesical "por comodidad" o "por movilidad limitada" — es el principal factor de ITU nosocomial.</div>
+    <div class="no-hacer">No recomendar reposo absoluto en pacientes hospitalizados sin indicación estricta — el síndrome de desacondicionamiento en mayores es grave y prevenible.</div>
+    <div class="no-hacer">No iniciar o mantener IBP sin indicación establecida (anticoagulación con ≥2 factores de riesgo, corticoides + AINE, úlcera documentada reciente).</div>
+    <div class="no-hacer">No corregir la hiponatremia crónica a ritmo rápido (&gt;8-10 mEq/L/24h) — riesgo de mielinolisis pontina.</div>
+    <div class="no-hacer">No añadir fármacos sin revisar la lista completa de medicación — polimedicación e interacciones son responsabilidad del internista consultor.</div>
+
+    <h2 class="section-heading">No hacer en comunicación y documentación</h2>
+    <div class="no-hacer">No escribir un comentario de IC sin responder la pregunta concreta que se te hace.</div>
+    <div class="no-hacer">No dar recomendaciones urgentes solo por escrito en historia electrónica — llama si el resultado modifica el plan urgentemente.</div>
+    <div class="no-hacer">No dejar una consulta abierta sin indicar si requiere seguimiento y cuándo.</div>
+
+    <h2 class="section-heading">Sí hacer — contrapeso</h2>
+    <div class="si-hacer">Revisar la medicación completa en <em>cada</em> IC de paciente mayor o pluripatológico. Aplicar STOPP/START de forma sistemática.</div>
+    <div class="si-hacer">Documentar el estado funcional basal (Barthel previo) y la fragilidad (CFS) en todo paciente ≥65 años.</div>
+    <div class="si-hacer">Valorar siempre si el tratamiento está alineado con los valores y preferencias del paciente, especialmente en situaciones de final de vida o limitación terapéutica.</div>
+    <div class="si-hacer">Comunicar cara a cara las recomendaciones importantes cuando el paciente sea complejo o el plan cambie sustancialmente.</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 08 · LECTURAS ESENCIALES
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="lecturas">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 08 · Bibliografía</div>
+        <div class="header-title">Lecturas esenciales<br>para el residente</div>
+        <div class="header-sub">Seleccionadas por relevancia, accesibilidad y aplicabilidad real. Diferenciamos lo imprescindible de lo recomendable y lo complementario.</div>
+    </div>
+
+    <h2 class="section-heading">📌 Lecturas imprescindibles (leer durante la rotación)</h2>
+    <table class="data-table">
+        <thead><tr><th>Referencia</th><th>Por qué leerla</th><th>Acceso</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><strong>Montero Ruiz E et al.</strong> "Asistencia Compartida en Medicina Interna" <em>Rev Clin Esp</em> 2016</td>
+                <td>Marco conceptual español del modelo de AC; posicionamiento SEMI; estructura del trabajo diario</td>
+                <td><span class="badge badge-green">Rev Clin Esp / SEMI</span></td>
+            </tr>
+            <tr>
+                <td><strong>Montero Ruiz E et al.</strong> "Interconsulta médica en Medicina Interna" <em>Rev Clin Esp</em> 2016</td>
+                <td>Diferencia IC de AC; criterios de calidad; estándares de respuesta</td>
+                <td><span class="badge badge-green">Rev Clin Esp</span></td>
+            </tr>
+            <tr>
+                <td><strong>Bernabéu-Wittel M et al.</strong> "Development of PROFUND" <em>BMC Health Services Research</em> 2011</td>
+                <td>Validación del índice pronóstico del PP en España; metodología de referencia</td>
+                <td><span class="badge badge-green">PubMed libre</span></td>
+            </tr>
+            <tr>
+                <td><strong>Shaw MJ et al.</strong> Meta-analysis comanagement <em>JAMA Network Open</em> 2020</td>
+                <td>La evidencia más sólida sobre resultados del comanejo internista (35.800 pacientes); matiza expectativas</td>
+                <td><span class="badge badge-green">Acceso libre JAMA</span></td>
+            </tr>
+            <tr>
+                <td><strong>Inouye SK et al.</strong> Delirium <em>N Engl J Med</em> 2006</td>
+                <td>Revisión clásica del delirium; patofisiología, diagnóstico, prevención y manejo</td>
+                <td><span class="badge badge-blue">NEJM (suscripción)</span></td>
+            </tr>
+            <tr>
+                <td><strong>Rockwood K et al.</strong> Clinical Frailty Scale <em>CMAJ</em> 2005</td>
+                <td>Descripción y validación original de la CFS; la herramienta de fragilidad más usada</td>
+                <td><span class="badge badge-green">Libre</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 class="section-heading">📗 Manuales recomendados</h2>
+    <div class="card-grid card-grid-2">
+        <div class="card card-accent">
+            <div class="card-title">📚 Asistencia Compartida e IC en MI (SEMI)</div>
+            <div class="card-text">Montero Ruiz E (coord.). Elsevier España, 2017. Único manual en castellano sobre el tema. Imprescindible tener acceso durante la rotación.</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">📚 Manual de Diagnóstico y Terapéutica en MI</div>
+            <div class="card-text">Hospital La Paz (Zugasti et al.) o similar en tu hospital. Referencia rápida para problemas agudos hospitalarios. Complementar con BMJ BP.</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">📚 Goldman-Cecil Medicine</div>
+            <div class="card-text">Referencia general de MI. No leer de corrido — consultar capítulos específicos cuando surjan dudas sobre patologías poco frecuentes.</div>
+        </div>
+        <div class="card card-accent">
+            <div class="card-title">📚 Consultative Hemostasis and Thrombosis</div>
+            <div class="card-text">Kitchens, Konkle, Kessler. Referencia para problemas complejos de anticoagulación y hemostasia en interconsulta.</div>
+        </div>
+        <div class="card card-green">
+            <div class="card-title">🌐 BMJ Best Practice — App imprescindible</div>
+            <div class="card-text">Descargar app. Acceso móvil. Consulta rápida en planta. Actualizado periódicamente. Pide acceso institucional si no tienes credenciales.</div>
+        </div>
+        <div class="card card-green">
+            <div class="card-title">🌐 SEMI.es — Área de formación</div>
+            <div class="card-text">Acceso a documentos de consenso, guías de Grupos de Trabajo y recursos formativos de la SEMI. Registro gratuito para residentes.</div>
+        </div>
+    </div>
+
+    <h2 class="section-heading">📖 Lecturas complementarias (para ampliar)</h2>
+    <ul class="content-list">
+        <li><strong>Whinney C et al.</strong> "Expanding the role of the hospitalist" <em>JAMA</em> 2009 — sobre comanejo en cirugía ortopédica</li>
+        <li><strong>Fried LP et al.</strong> "Frailty in older adults" <em>J Gerontol</em> 2001 — fenotipo original de fragilidad de Fried</li>
+        <li><strong>National Institute for Health and Care Excellence (NICE)</strong> Guidelines NG51 — Sepsis; NG15 — Older People; NG97 — Delirium</li>
+        <li><strong>European Journal of Internal Medicine</strong> — Revisar números recientes de los últimos 2 años: artículos sobre multimorbilidad, complejidad, coordinación asistencial</li>
+        <li><strong>Choosing Wisely Spain / SEMI</strong> — Listados de "No hacer" en MI disponibles en la web de la SEMI</li>
+    </ul>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 09 · CASOS CLÍNICOS TIPO
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="casos">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 09 · Aprendizaje Basado en Casos</div>
+        <div class="header-title">Casos clínicos tipo<br>para la rotación</div>
+        <div class="header-sub">Casos diseñados para trabajar el razonamiento internista en contexto de interconsulta. Cada caso tiene pregunta orientadora y respuesta que desvelar.</div>
+    </div>
+
+    <div class="case-panel">
+        <div class="case-label">Caso 01 · Urgencias · TEP / Anticoagulación</div>
+        <div class="case-title">Varón 72 años, 3er día postoperatorio de neoplasia colónica</div>
+        <div class="case-text">Ingresado en Cirugía tras hemicolectomía derecha por adenocarcinoma. Tercer día postoperatorio. Presenta disnea súbita, SpO2 92% con FiO2 21%, FC 118 lpm, TA 100/65. Sin fiebre. Dímero D >4.000 ng/ml. FC 118 en ECG sinusal. TC-AP: TEP bilateral con signos de sobrecarga de VD. Troponina I 0.32 µg/L (leve elevación).</div>
+        <div class="case-question">❓ ¿Cómo estratificas el riesgo? ¿Qué tratamiento inicial? ¿Qué condicionantes tiene el contexto postquirúrgico oncológico?</div>
+        <button class="reveal-btn" onclick="revealCase(this)">Revelar orientación clínica</button>
+        <div class="case-reveal">TEP de riesgo intermedio-alto (sPESI ≥1, elevación troponina, sobrecarga VD). Anticoagulación inmediata: HBPM a dosis terapéutica (preferente en TEP asociado a cáncer, evidencia CARAVAGGIO/SELECT-D). No fibrinólisis salvo inestabilidad hemodinámica. Monitorización estrecha primeras 24h. En paciente oncológico: HBPM o ACOD (edoxabán/rivaroxabán) son las opciones. Duración mínima 6 meses, probablemente indefinida mientras la neoplasia esté activa. Valorar riesgo hemorrágico (cirugía reciente, anastomosis).</div>
+    </div>
+
+    <div class="case-panel">
+        <div class="case-label">Caso 02 · Planta Traumatología · Delirium postoperatorio</div>
+        <div class="case-title">Mujer 84 años, 2° día post-prótesis total cadera</div>
+        <div class="case-text">Antecedentes: HTA, FA crónica anticoagulada (apixabán), deterioro cognitivo leve (Pfeiffer 3/10 basal). Ingresó tras fractura de cadera derecha. A las 48h del postoperatorio: agitada, desorientada, no reconoce a familiares. CAM positivo. SpO2 95%, FC 92 lpm, TA 130/78, T° 37.2°C. Análisis: Hb 9.1 g/dl, Cr 1.4 (basal 1.1), sodio 133 mEq/L. Sonda vesical colocada hace 48h.</div>
+        <div class="case-question">❓ ¿Cuál es el diagnóstico? ¿Cuáles son los factores precipitantes modificables? ¿Qué NO debes hacer?</div>
+        <button class="reveal-btn" onclick="revealCase(this)">Revelar orientación clínica</button>
+        <div class="case-reveal">Delirium postoperatorio (CAM +). Factores precipitantes: dolor no controlado, anemia postquirúrgica, hiponatremia leve, retención urinaria/sonda vesical, deprivación sensorial (FA, cambio de entorno), probable carga de anestesia. Intervenciones: retirar sonda si posible, corregir hiponatremia suavemente, valorar analgesia adecuada, movilización precoz, reorientación sistemática, presencia familiar, restablecer ciclo vigilia-sueño. NO pedir TC craneal sistemática si no hay focalidad neurológica. NO iniciar haloperidol de forma profiláctica. NO inmovilizar salvo riesgo inmediato.</div>
+    </div>
+
+    <div class="case-panel">
+        <div class="case-label">Caso 03 · IC compleja · Paciente pluripatológico</div>
+        <div class="case-title">Varón 78 años: IC-FEr + EPOC + IRC-3b + DM2, reingreso a los 20 días</div>
+        <div class="case-text">PROFUND calculado en ingreso anterior: 11 puntos (mortalidad 1 año estimada ~50%). Barthel basal 65 (moderada dependencia). CFS 5 (levemente frágil). Reingresa por disnea progresiva, edemas malolenares ++, peso aumentado 4 kg desde el alta. Creatinina 2.1 (basal 1.6). Na 131. FGe 28 ml/min. Medicación: furosemida 40 mg/24h, bisoprolol 2.5 mg, sacubitril-valsartán 24/26 mg, eplerenona 25 mg, empagliflozina 10 mg, metformina 1g/12h, insulina, HBPM profiláctica.</div>
+        <div class="case-question">❓ ¿Qué ajustes farmacológicos son prioritarios? ¿Se debe intensificar el tratamiento de IC o hay que considerar el pronóstico? ¿Qué fármacos revisar con criterios STOPP?</div>
+        <button class="reveal-btn" onclick="revealCase(this)">Revelar orientación clínica</button>
+        <div class="case-reveal">Prioridad 1: diuresis forzada IV (furosemida 80-120 mg IV; guiar por natriuresis y respuesta). Suspender temporalmente eplerenona (hiperpotasemia/AKI riesgo) y metformina (FGe &lt;30). Mantener sacubitril-valsartán y empagliflozina si tolera TA (empagliflozina beneficio cardiorenal demostrado en IC-FEr + IRC). STOPP: revisar HBPM si no indicación específica TEV. Reevaluar objetivos terapéuticos con el paciente y familia dado PROFUND 11 — conversación sobre valores, plan de cuidados y adecuación del esfuerzo.</div>
+    </div>
+
+    <div class="case-panel">
+        <div class="case-label">Caso 04 · Urgencias · Sepsis de foco no aclarado</div>
+        <div class="case-title">Mujer 68 años remitida desde Cirugía Vascular: fiebre 39°C, leucocitosis y confusión</div>
+        <div class="case-text">Intervenida hace 5 días de bypass aortobifemoral por EEII isquémicas. Temperatura 39.1°C, FC 112, TA 95/60, FR 24, SpO2 94%. Confusión leve (CAM borderline). NEWS2: 8 (riesgo alto). Analítica: leucocitos 18.200, PCR 280, procalcitonina 12.4 ng/ml, lactato 2.8 mmol/L. Orina: piuria. Rx tórax: infiltrado bibasal.</div>
+        <div class="case-question">❓ ¿Cómo activas el bundle de sepsis? ¿Cuál es el foco probable? ¿Cómo priorizas el manejo?</div>
+        <button class="reveal-btn" onclick="revealCase(this)">Revelar orientación clínica</button>
+        <div class="case-reveal">Activar bundle SSC hour-1: 2 hemocultivos antes de antibióticos (+ urocultivo), cristaloides 500 ml en 15 min, antibioterapia empírica de amplio espectro (piperacilina-tazobactam ± amikacina dado contexto quirúrgico vascular), lactato control 2h. Focos probables (jerarquizados): 1) neumonía postoperatoria (infiltrado bibasal, FR elevada), 2) ITU/bacteriemia por sonda, 3) infección protésica vascular (menos probable a 5 días). Avisar UCI si no responde a fluidoterapia en 1h (soporte vasopresor). Revisión antibiótica a 48-72h según cultivos.</div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 10 · PLANTILLAS DE RAZONAMIENTO
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="plantillas">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 10 · Herramientas Cognitivas</div>
+        <div class="header-title">Plantillas de razonamiento<br>clínico para IC</div>
+        <div class="header-sub">Estructuras mentales que los internistas senior usan de forma automática — y que el residente necesita practicar de forma explícita.</div>
+    </div>
+
+    <h2 class="section-heading">Plantilla 1: Razonamiento diagnóstico en IC</h2>
+    <div class="callout callout-blue">
+        <div class="callout-title">🧠 Marco PROBLEM → HYPOTHESIS → TEST → PLAN</div>
+        <strong>P — Problema:</strong> ¿Cuál es el problema clínico real (no solo el motivo de petición)?<br>
+        <strong>H — Hipótesis:</strong> ¿Cuál es el diagnóstico más probable? ¿Cuáles son las alternativas que no puedo perderme?<br>
+        <strong>T — Test:</strong> ¿Qué prueba confirma o descarta mi hipótesis? ¿Cambia el manejo si el resultado es positivo/negativo?<br>
+        <strong>P — Plan:</strong> ¿Cuál es el tratamiento? ¿Hay factores modificables? ¿Cuándo reevaluamos?
+    </div>
+
+    <h2 class="section-heading">Plantilla 2: Valoración del paciente complejo</h2>
+    <table class="data-table">
+        <thead><tr><th>Dimensión</th><th>Preguntas clave</th><th>Herramientas</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Clínica</strong></td><td>¿Cuál es la enfermedad activa prioritaria? ¿Hay diagnósticos nuevos?</td><td>Historia, exploración, analítica</td></tr>
+            <tr><td><strong>Funcional</strong></td><td>¿Cuál era el Barthel basal? ¿Ha cambiado con el ingreso?</td><td>Barthel, CFS, Pfeiffer</td></tr>
+            <tr><td><strong>Social</strong></td><td>¿Quién cuida al paciente? ¿Es el alta posible al domicilio?</td><td>Trabajo social, familia</td></tr>
+            <tr><td><strong>Farmacológica</strong></td><td>¿Hay polimedicación? ¿Hay fármacos inapropiados o interacciones?</td><td>STOPP/START, Beers</td></tr>
+            <tr><td><strong>Pronóstica</strong></td><td>¿Cuál es el pronóstico a corto/medio plazo? ¿PROFUND?</td><td>PROFUND, CFS</td></tr>
+            <tr><td><strong>Valores</strong></td><td>¿Cuáles son los valores del paciente? ¿Hay voluntades anticipadas?</td><td>Conversación clínica, DVPA</td></tr>
+        </tbody>
+    </table>
+
+    <h2 class="section-heading">Plantilla 3: Toma de decisiones en incertidumbre</h2>
+    <div class="card-grid card-grid-2">
+        <div class="card card-accent">
+            <div class="card-title">🎯 Cuando no tienes diagnóstico claro</div>
+            <div class="card-text">1. Explicita tu incertidumbre en el comentario — es honesto y útil.<br>2. Prioriza la estabilidad del paciente por encima del diagnóstico.<br>3. Plantea un diagnóstico diferencial jerarquizado (más probable primero).<br>4. Indica el umbral para escalar — cuándo y a quién llamar.</div>
+        </div>
+        <div class="card card-green">
+            <div class="card-title">✅ Cuando hay más de una opción terapéutica</div>
+            <div class="card-text">1. Explicita las opciones con sus pros y contras en el comentario.<br>2. Considera el contexto: pronóstico, valores, fragilidad.<br>3. Da una recomendación explícita — evita el "ver evolución".<br>4. Si hay dilema ético real: comité de ética o sesión multidisciplinar.</div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 11 · CHECKLIST DEL RESIDENTE
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="checklist">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 11 · Autoseguimiento</div>
+        <div class="header-title">Checklist del residente<br>en rotación de IC</div>
+        <div class="header-sub">Comprobaciones clave para cada interconsulta y para el seguimiento de tu propio aprendizaje a lo largo de la rotación.</div>
+    </div>
+
+    <h2 class="section-heading">☑️ Checklist por interconsulta</h2>
+    <ul class="checklist">
+        <li>He leído la petición y he identificado la pregunta real (no solo el texto)</li>
+        <li>He revisado la historia clínica completa antes de ver al paciente</li>
+        <li>He valorado la urgencia real y la he comunicado si es diferente a la indicada</li>
+        <li>He realizado anamnesis propia (no delegada solo en la historia)</li>
+        <li>He realizado exploración física dirigida al problema</li>
+        <li>He valorado la situación funcional basal (Barthel) y la fragilidad (CFS) en mayores</li>
+        <li>He revisado la medicación completa y buscado problemas relacionados</li>
+        <li>Mi hipótesis diagnóstica está formulada antes de solicitar pruebas</li>
+        <li>Las pruebas que he pedido cambiarán el manejo si son positivas o negativas</li>
+        <li>Mi comentario de IC responde la pregunta formulada</li>
+        <li>Mis recomendaciones son concretas, numeradas y priorizadas</li>
+        <li>He indicado si la consulta requiere seguimiento y cuándo</li>
+        <li>Si el resultado es urgente, he llamado además de escribir en historia</li>
+    </ul>
+
+    <h2 class="section-heading">☑️ Checklist semanal de aprendizaje</h2>
+    <ul class="checklist">
+        <li>He reflexionado sobre al menos un caso complejo esta semana</li>
+        <li>He identificado una área de incertidumbre y he buscado la respuesta</li>
+        <li>He discutido un caso con el adjunto referente</li>
+        <li>He anotado algo en mi diario reflexivo (Módulo 14)</li>
+        <li>He revisado al menos una guía o artículo relacionado con un problema de la semana</li>
+    </ul>
+
+    <h2 class="section-heading">☑️ Checklist al finalizar la rotación</h2>
+    <ul class="checklist">
+        <li>He realizado la autoevaluación final (Módulo 13)</li>
+        <li>He completado mi diario reflexivo con los aprendizajes clave</li>
+        <li>He discutido con el adjunto referente las competencias adquiridas y las que necesitan más desarrollo</li>
+        <li>He identificado mis tres principales fortalezas como internista consultor</li>
+        <li>He identificado las dos áreas que más necesito desarrollar</li>
+        <li>He preparado un caso clínico para presentar en sesión de servicio</li>
+    </ul>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 12 · PLAN DE 8 SEMANAS
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="plan-8-semanas">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 12 · Plan Docente</div>
+        <div class="header-title">Plan docente<br>de cuatro semanas</div>
+        <div class="header-sub">Estructura progresiva de la rotación: de la orientación y el marco conceptual al manejo autónomo supervisado y la reflexión crítica.</div>
+    </div>
+
+    <div class="week-card">
+        <div class="week-header">
+            <div class="week-num">1</div>
+            <div>
+                <div class="week-title">Orientación y marco conceptual</div>
+                <div class="week-meta">Objetivos: Conocer el modelo, el equipo y los flujos asistenciales</div>
+            </div>
+        </div>
+        <div class="week-body">
+            <strong>Actividades:</strong> Presentación del servicio y el equipo. Revisión de los documentos SEMI de AC e IC. Observación de interconsultas con tutor. Primer caso clínico supervisado.<br><br>
+            <strong>Lecturas:</strong> Montero Ruiz et al. Rev Clin Esp 2016 (ambos artículos). Secciones 01-03 de este notebook.<br><br>
+            <strong>Sesión con adjunto referente:</strong> Definir objetivos personales de la rotación. Identificar áreas de fortaleza y debilidad previas.
+        </div>
+        <div class="week-tags">
+            <span class="tag tag-blue">Marco conceptual</span>
+            <span class="tag tag-green">Observación activa</span>
+            <span class="tag">Primer caso</span>
+        </div>
+    </div>
+
+    <div class="week-card">
+        <div class="week-header">
+            <div class="week-num">2</div>
+            <div>
+                <div class="week-title">Valoración del paciente complejo</div>
+                <div class="week-meta">Objetivos: Dominando la valoración inicial y el comentario de IC</div>
+            </div>
+        </div>
+        <div class="week-body">
+            <strong>Actividades:</strong> 5-8 interconsultas supervisadas. Aplicación sistemática de Barthel, CFS y Pfeiffer en todos los mayores. Revisión de medicación con STOPP/START en 3 casos.<br><br>
+            <strong>Lecturas:</strong> Bernabéu-Wittel PROFUND. Escalas (Módulo 05). Plantilla de valoración del paciente complejo.<br><br>
+            <strong>Sesión con adjunto referente:</strong> Revisar y comentar 2 comentarios de IC escritos por el residente. Feedback estructurado.
+        </div>
+        <div class="week-tags">
+            <span class="tag tag-blue">Valoración funcional</span>
+            <span class="tag tag-amber">STOPP/START</span>
+            <span class="tag">Feedback IC</span>
+        </div>
+    </div>
+
+    <div class="week-card">
+        <div class="week-header">
+            <div class="week-num">3</div>
+            <div>
+                <div class="week-title">Infección y sepsis</div>
+                <div class="week-meta">Objetivos: Manejo seguro de la sepsis y antibioterapia racional</div>
+            </div>
+        </div>
+        <div class="week-body">
+            <strong>Actividades:</strong> Seguimiento de al menos 2 casos de sepsis/bacteriemia. Aplicar bundle SSC en urgencia simulada. Revisar antibioterapia en casos de IC.<br><br>
+            <strong>Lecturas:</strong> SSC Guidelines 2021. Protocolo local de sepsis. Módulo 07 (no-hacer antibióticos).<br><br>
+            <strong>Sesión con adjunto referente:</strong> Caso 04 (sepsis postquirúrgica). Revisión de las peticiones de hemocultivos de la semana.
+        </div>
+        <div class="week-tags">
+            <span class="tag tag-red">Sepsis bundle</span>
+            <span class="tag tag-blue">Antibioterapia</span>
+            <span class="tag">Escalada UCI</span>
+        </div>
+    </div>
+
+    <div class="week-card">
+        <div class="week-header">
+            <div class="week-num">4</div>
+            <div>
+                <div class="week-title">Cardiovascular y TEP</div>
+                <div class="week-meta">Objetivos: FA, IC descompensada y enfermedad tromboembólica</div>
+            </div>
+        </div>
+        <div class="week-body">
+            <strong>Actividades:</strong> Gestión autónoma de IC cardiovasculares (supervisada). Aplicar Wells y sPESI en TEP. Decidir anticoagulación en FA postoperatoria.<br><br>
+            <strong>Lecturas:</strong> ESC Guidelines FA 2020, IC 2021, TEP 2019. CHA₂DS₂-VASc y HAS-BLED (Módulo 05).<br><br>
+            <strong>Sesión con adjunto referente:</strong> Caso 01 (TEP postoperatorio oncológico). Discusión sobre anticoagulación perioperatoria.
+        </div>
+        <div class="week-tags">
+            <span class="tag tag-blue">FA/IC</span>
+            <span class="tag tag-amber">TEP/TVP</span>
+            <span class="tag">Anticoagulación</span>
+        </div>
+    </div>
+
+    <div class="week-card">
+        <div class="week-header">
+            <div class="week-num">5</div>
+            <div>
+                <div class="week-title">Geriatría hospitalaria: delirium y fragilidad</div>
+                <div class="week-meta">Objetivos: Identificación precoz y manejo del delirium; valoración geriátrica integral</div>
+            </div>
+        </div>
+        <div class="week-body">
+            <strong>Actividades:</strong> Aplicar CAM en todos los mayores. Revisar factores precipitantes en delirium activos. Valoración geriátrica integral en al menos 2 casos.<br><br>
+            <strong>Lecturas:</strong> Inouye NEJM 2006. Protocolo HELP (Hospital Elder Life Program). CFS y Barthel (Módulo 05).<br><br>
+            <strong>Sesión con adjunto referente:</strong> Caso 02 (delirium postoperatorio). Reflexión sobre el uso de restricción física y antipsicóticos.
+        </div>
+        <div class="week-tags">
+            <span class="tag tag-purple">Delirium</span>
+            <span class="tag tag-green">Fragilidad</span>
+            <span class="tag">CAM</span>
+        </div>
+    </div>
+
+    <div class="week-card">
+        <div class="week-header">
+            <div class="week-num">6</div>
+            <div>
+                <div class="week-title">Paciente pluripatológico y adecuación terapéutica</div>
+                <div class="week-meta">Objetivos: PROFUND, objetivos terapéuticos, comunicación con familia</div>
+            </div>
+        </div>
+        <div class="week-body">
+            <strong>Actividades:</strong> Calcular PROFUND en al menos 3 pacientes. Plantear al tutor al menos 1 conversación sobre adecuación del esfuerzo terapéutico. Revisar plan farmacológico completo en 2 PP.<br><br>
+            <strong>Lecturas:</strong> Proceso asistencial PP (SAS/SEMI). Criterios LESS-CHRON y Beers. Módulo 07.<br><br>
+            <strong>Sesión con adjunto referente:</strong> Caso 03 (IC-FEr + EPOC + IRC + DM2). Simulación de conversación con familia.
+        </div>
+        <div class="week-tags">
+            <span class="tag tag-amber">PROFUND</span>
+            <span class="tag tag-red">AET</span>
+            <span class="tag">Deprescripción</span>
+        </div>
+    </div>
+
+    <div class="week-card">
+        <div class="week-header">
+            <div class="week-num">7</div>
+            <div>
+                <div class="week-title">Autonomía supervisada y casos complejos</div>
+                <div class="week-meta">Objetivos: Gestión autónoma de IC con supervisión diferida</div>
+            </div>
+        </div>
+        <div class="week-body">
+            <strong>Actividades:</strong> Gestión autónoma de todas las IC (supervisión diferida, revisión del tutor al final del turno). Presentación de al menos 1 caso en sesión de servicio.<br><br>
+            <strong>Lecturas:</strong> Artículos seleccionados por el residente de los problemas más frecuentes encontrados en la rotación.<br><br>
+            <strong>Sesión con adjunto referente:</strong> Revisión de los comentarios de IC de la semana. Discusión de errores y aciertos.
+        </div>
+        <div class="week-tags">
+            <span class="tag tag-green">Autonomía supervisada</span>
+            <span class="tag">Sesión servicio</span>
+        </div>
+    </div>
+
+    <div class="week-card">
+        <div class="week-header">
+            <div class="week-num">8</div>
+            <div>
+                <div class="week-title">Reflexión, consolidación y evaluación</div>
+                <div class="week-meta">Objetivos: Balance de la rotación; identificación de áreas de mejora; cierre formativo</div>
+            </div>
+        </div>
+        <div class="week-body">
+            <strong>Actividades:</strong> Autoevaluación final (Módulo 13). Completar diario reflexivo. Preparar presentación de caso para sesión final. Feedback bidireccional con tutor.<br><br>
+            <strong>Lecturas:</strong> Revisión del notebook con anotaciones propias.<br><br>
+            <strong>Sesión con adjunto referente:</strong> Evaluación formal de competencias. Planificación de los siguientes pasos formativos en MI.
+        </div>
+        <div class="week-tags">
+            <span class="tag tag-amber">Autoevaluación</span>
+            <span class="tag tag-green">Feedback adjunto referente</span>
+            <span class="tag">Cierre rotación</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 13 · AUTOEVALUACIÓN
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="autoevaluacion">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 13 · Evaluación Competencial</div>
+        <div class="header-title">Autoevaluación inicial<br>y final de la rotación</div>
+        <div class="header-sub">Instrumento de reflexión sobre competencias. Completar al inicio (semana 1) y al final (semana 4). Compartir con el adjunto referente.</div>
+    </div>
+
+    <div class="callout callout-blue">
+        <div class="callout-title">📋 Instrucciones</div>
+        Puntúate en cada competencia del 1 (no la tengo) al 4 (la manejo con soltura). Sé honesto — el objetivo no es obtener buenas notas sino identificar dónde necesitas más desarrollo. Comenta con el adjunto referente las discrepancias entre tu autoevaluación y su observación.
+    </div>
+
+    <h2 class="section-heading">Competencias clínicas</h2>
+    <table class="data-table">
+        <thead><tr><th>Competencia</th><th>Inicio (1-4)</th><th>Final (1-4)</th><th>Evidencia / Comentario</th></tr></thead>
+        <tbody>
+            <tr><td>Valoración del paciente complejo pluripatológico</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Manejo de la sepsis y antibioterapia empírica racional</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Manejo de la IC descompensada</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Manejo del TEP/TVP</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Identificación y manejo del delirium</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Conciliación y deprescripción farmacológica</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Uso adecuado de escalas pronósticas y funcionales</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Adecuación del esfuerzo terapéutico</td><td>___</td><td>___</td><td></td></tr>
+        </tbody>
+    </table>
+
+    <h2 class="section-heading">Competencias comunicativas y organizativas</h2>
+    <table class="data-table">
+        <thead><tr><th>Competencia</th><th>Inicio (1-4)</th><th>Final (1-4)</th><th>Comentario</th></tr></thead>
+        <tbody>
+            <tr><td>Escritura de comentarios de IC útiles y accionables</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Priorización de IC según urgencia clínica real</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Comunicación oral efectiva con otros servicios</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Gestión del tiempo en contexto de múltiples IC</td><td>___</td><td>___</td><td></td></tr>
+            <tr><td>Reconocimiento y comunicación de la incertidumbre</td><td>___</td><td>___</td><td></td></tr>
+        </tbody>
+    </table>
+
+    <h2 class="section-heading">Reflexión de cierre (semana 8)</h2>
+    <div class="callout callout-green">
+        <div class="callout-title">✍️ Preguntas para tu reflexión final</div>
+        1. ¿Cuál ha sido el caso más importante que has gestionado en esta rotación y por qué?<br>
+        2. ¿Qué error o decisión subóptima has cometido y qué has aprendido de él?<br>
+        3. ¿Qué tres cosas hace bien un internista consultor experimentado que tú todavía no haces de forma natural?<br>
+        4. ¿Qué aspecto de la práctica internista en interconsulta te ha sorprendido más?<br>
+        5. ¿Qué llevarás a tu práctica cuando vuelvas a tu servicio de base?
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN 14 · DIARIO REFLEXIVO
+═══════════════════════════════════════════════════════ -->
+<section class="section fade-in" id="bitacora">
+    <div class="page-header-stripe">
+        <div class="header-eyebrow">Módulo 14 · Diario Reflexivo</div>
+        <div class="header-title">Bitácora de aprendizaje<br>de la rotación</div>
+        <div class="header-sub">Un espacio de reflexión semanal estructurada. No es un listado de lo que has hecho — es un análisis de lo que has aprendido.</div>
+    </div>
+
+    <div class="callout callout-blue">
+        <div class="callout-title">🧭 Por qué un diario reflexivo</div>
+        El aprendizaje experiencial no se consolida solo por exposición — necesita reflexión deliberada. Los estudios sobre aprendizaje médico demuestran que la práctica reflexiva es uno de los factores más consistentemente asociados a la adquisición de experticia clínica. Este diario es un instrumento de ese proceso, no un ejercicio burocrático.
+    </div>
+
+    <h2 class="section-heading">Guía para cada entrada semanal</h2>
+    <div class="card-grid card-grid-2">
+        <div class="card card-accent">
+            <div class="card-title">📌 Caso memorable de la semana</div>
+            <div class="card-text">Describe brevemente el caso más interesante o difícil de la semana. ¿Qué lo hacía complejo? ¿Cómo lo resolviste? ¿Lo resolverías igual ahora?</div>
+        </div>
+        <div class="card card-green">
+            <div class="card-title">💡 Cosa nueva que aprendí</div>
+            <div class="card-text">Un concepto clínico, organizativo o relacional que no sabías o no aplicabas antes. Específico y concreto, no vago ("aprendí sobre la sepsis").</div>
+        </div>
+        <div class="card card-amber">
+            <div class="card-title">⚠️ Algo que haría diferente</div>
+            <div class="card-text">Una decisión, una comunicación o un razonamiento que, revisado con perspectiva, podrías haber mejorado. Sin autocrítica destructiva — con ánimo de mejora.</div>
+        </div>
+        <div class="card card-purple">
+            <div class="card-title">❓ Pregunta sin resolver</div>
+            <div class="card-text">Una duda clínica, ética u organizativa que ha surgido esta semana y que todavía no tienes resuelta. Llévala a la sesión con el adjunto referente.</div>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Entradas semanales</h2>
+    <div class="callout callout-amber">
+        <div class="callout-title">📝 Instrucciones de uso</div>
+        Completa una entrada por semana, preferiblemente el viernes. Dedícale 15-20 minutos. No tiene extensión mínima ni máxima — lo que necesites para reflexionar. Comparte con el adjunto referente en la sesión semanal las preguntas sin resolver y el caso memorable.
+    </div>
+
+    <table class="data-table">
+        <thead><tr><th>Semana</th><th>Caso memorable</th><th>Aprendizaje clave</th><th>Duda pendiente</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Semana 1</strong></td><td>________________________</td><td>________________________</td><td>________________________</td></tr>
+            <tr><td><strong>Semana 2</strong></td><td>________________________</td><td>________________________</td><td>________________________</td></tr>
+            <tr><td><strong>Semana 3</strong></td><td>________________________</td><td>________________________</td><td>________________________</td></tr>
+            <tr><td><strong>Semana 4</strong></td><td>________________________</td><td>________________________</td><td>________________________</td></tr>
+            <tr><td><strong>Semana 5</strong></td><td>________________________</td><td>________________________</td><td>________________________</td></tr>
+            <tr><td><strong>Semana 6</strong></td><td>________________________</td><td>________________________</td><td>________________________</td></tr>
+            <tr><td><strong>Semana 7</strong></td><td>________________________</td><td>________________________</td><td>________________________</td></tr>
+            <tr><td><strong>Semana 4</strong></td><td>________________________</td><td>________________________</td><td>________________________</td></tr>
+        </tbody>
+    </table>
+
+    <hr class="divider">
+    <div style="text-align:center; padding: 2rem 0; color: #64748b; font-size: 0.82rem;">
+        <div style="font-family:'DM Serif Display',serif; font-size:1.5rem; color:#0891b2; margin-bottom:0.5rem;">Notebook Docente · Interconsulta y Asistencia Compartida</div>
+        <div>Medicina Interna · Basado en evidencia SEMI, EJIM, JHM, ESC, SSC · Junio 2026</div>
+        <div style="margin-top:0.5rem; font-size:0.72rem;">Herramienta docente viva — revisable y actualizable en cada rotación</div>
+    </div>
+</section>
+
+</main>
+
+<script>
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => {
+        s.classList.remove('active');
+    });
+    document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.remove('active');
+    });
+    const target = document.getElementById(id);
+    if (target) {
+        target.classList.add('active');
+        target.classList.remove('fade-in');
+        void target.offsetWidth;
+        target.classList.add('fade-in');
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    const navItem = document.querySelector(`[onclick="showSection('${id}')"]`);
+    if (navItem) navItem.classList.add('active');
+
+    if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.remove('open');
+    }
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+function revealCase(btn) {
+    const reveal = btn.nextElementSibling;
+    if (reveal.style.display === 'block') {
+        reveal.style.display = 'none';
+        btn.textContent = 'Revelar orientación clínica';
+    } else {
+        reveal.style.display = 'block';
+        btn.textContent = 'Ocultar orientación';
+    }
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        document.getElementById('sidebar').classList.remove('open');
+    }
+});
+</script>
+
+</body>
+</html>
